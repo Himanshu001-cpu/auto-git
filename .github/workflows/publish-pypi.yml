@@ -35,7 +35,4 @@ jobs:
       - name: Publish package distributions to PyPI
         uses: pypa/gh-action-pypi-publish@release/v1
         with:
-          # If using PyPI Trusted Publisher (OIDC), no token needed.
-          # Otherwise, set PYPI_API_TOKEN secret in your GitHub Repo settings:
-          password: ${{ secrets.PYPI_API_TOKEN }}
           ignore-existing: true

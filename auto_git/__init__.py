@@ -1,6 +1,6 @@
 """Auto Git Package."""
 
-__version__ = "0.1.1"
+__version__ = "1.0.1"
 
 from auto_git.colors import Colors, colorize
 from auto_git.utils import run_command

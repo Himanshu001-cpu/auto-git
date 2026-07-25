@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "auto-git-cli"
-version = "0.1.1"
+version = "1.0.1"
 description = "Zero-dependency CLI tool to automate Git add, commit, branch creation, commit rollback, and GitHub PRs."
 readme = "README.md"
 authors = [
