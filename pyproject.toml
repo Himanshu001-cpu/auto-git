@@ -1,0 +1,59 @@
+[build-system]
+requires = ["setuptools>=61.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "auto-git-cli"
+version = "0.1.1"
+description = "Zero-dependency CLI tool to automate Git add, commit, branch creation, commit rollback, and GitHub PRs."
+readme = "README.md"
+authors = [
+    { name = "Himanshu", email = "himanshu@example.com" }
+]
+license = "GPL-3.0-or-later"
+keywords = ["git", "automation", "cli", "python", "github", "developer-tools"]
+classifiers = [
+    "Development Status :: 5 - Production/Stable",
+    "Environment :: Console",
+    "Intended Audience :: Developers",
+    "License :: OSI Approved :: GNU General Public License v3 (GPLv3)",
+    "Operating System :: OS Independent",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.9",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Topic :: Software Development :: Build Tools",
+    "Topic :: Software Development :: Version Control :: Git",
+]
+requires-python = ">=3.9"
+dependencies = []
+
+[project.optional-dependencies]
+tui = []  # Built-in curses TUI; add extra UI libraries here if needed
+
+[project.urls]
+Homepage = "https://github.com/Himanshu001-cpu/auto-git"
+Repository = "https://github.com/Himanshu001-cpu/auto-git"
+Issues = "https://github.com/Himanshu001-cpu/auto-git/issues"
+Changelog = "https://github.com/Himanshu001-cpu/auto-git/blob/main/CHANGELOG.md"
+
+[project.scripts]
+auto-git = "auto_git.cli:main"
+auto-git-tui = "auto_git.tui:launch"
+
+[tool.pytest.ini_options]
+minversion = "7.0"
+addopts = "-ra -q"
+testpaths = [
+    "tests",
+]
+
+[tool.ruff]
+line-length = 100
+target-version = "py39"
+
+[tool.ruff.lint]
+select = ["E", "F", "W"]
+ignore = []

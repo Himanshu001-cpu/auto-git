@@ -1,0 +1,2 @@
+# auto-git requires zero external runtime dependencies.
+# It relies exclusively on the Python standard library (subprocess, argparse, os, sys, re, datetime, urllib, webbrowser).

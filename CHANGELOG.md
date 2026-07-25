@@ -1,0 +1,33 @@
+# Changelog
+
+All notable changes to the `auto-git` project will be documented in this file.
+
+The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
+and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
+
+## [0.1.1] - 2026-07-25
+
+### Added
+- Renamed PyPI package distribution to `auto-git-cli`.
+- Opt-in `[tui]` extra installation option (`pip install auto-git-cli[tui]`).
+- Dedicated `auto-git-tui` binary script entry point.
+- GitHub Actions automated PyPI release workflow (`publish-pypi.yml`).
+- Added TUI development status warning in README.
+
+---
+
+## Release Instructions
+
+To create a new release for `auto-git`:
+
+1. Update `__version__` in `auto_git/__init__.py` and `version` in `pyproject.toml`.
+2. Document release changes under a new version heading in `CHANGELOG.md`.
+3. Create and push a git tag:
+   ```bash
+   git tag -a v0.1.1 -m "Release v0.1.1"
+   git push origin v0.1.1
+   ```
+4. Create a GitHub Release via `gh` CLI:
+   ```bash
+   gh release create v0.1.1 --title "v0.1.1 Release" --notes-file CHANGELOG.md
+   ```
