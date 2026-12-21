@@ -1,8 +1,8 @@
 """Reusable scrollable arrow-key menu component."""
 
-import curses
+from auto_git.tui._curses import curses
 
-from auto_git.tui.core import PAIR_NORMAL, PAIR_SELECTED, PAIR_INFO, safe_addstr
+from auto_git.tui.core import ENTER_KEYS, PAIR_NORMAL, PAIR_SELECTED, PAIR_INFO, safe_addstr
 
 
 class Menu:
@@ -79,7 +79,7 @@ class Menu:
                 # Wrap to top
                 self.cursor = 0
                 self.scroll_offset = 0
-        elif key in (curses.KEY_ENTER, 10, 13):
+        elif key in ENTER_KEYS:
             return self.items[self.cursor]
 
         return None

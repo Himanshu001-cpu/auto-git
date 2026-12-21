@@ -1,9 +1,9 @@
 """TUI view for pushing commits to remote."""
 
-import curses
+from auto_git.tui._curses import curses
 
 from auto_git.tui.core import (
-    PAIR_ERROR, PAIR_INFO, PAIR_NORMAL, PAIR_OK, PAIR_WARNING,
+    ENTER_KEYS, PAIR_ERROR, PAIR_INFO, PAIR_NORMAL, PAIR_OK, PAIR_WARNING,
     draw_box, draw_separator, safe_addstr, wait_for_key,
 )
 from auto_git.git_ops import get_current_branch, is_detached_head
@@ -89,7 +89,7 @@ def show_push(win):
             return
         elif key == curses.KEY_RESIZE:
             continue
-        elif key in (curses.KEY_ENTER, 10, 13):
+        elif key in ENTER_KEYS:
             # Push
             safe_addstr(win, box_h - 3, box_x + 4, "Pushing...",
                         curses.color_pair(PAIR_INFO))

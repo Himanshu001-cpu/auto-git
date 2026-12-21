@@ -5,6 +5,19 @@ All notable changes to the `auto-git` project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Added
+- Pure-stdlib Windows console compatibility backend (`auto_git/tui/_win_curses.py`) enabling TUI mode on Windows with zero external dependencies.
+- Cross-platform curses loader (`auto_git/tui/_curses.py`) that uses stdlib `curses` when available and falls back to the Windows backend on `win32`.
+
+### Fixed
+- Removed the Windows launch block in `auto_git/tui/__init__.py` and added clean handling for `curses.error` and `KeyboardInterrupt`.
+- Hardened TUI primitives for Windows terminals (`safe_curs_set`, default-color fallback, Numpad Enter support, and dashboard value truncation).
+- Removed the `windows-curses` CI installation step so Windows CI validates the zero-dependency backend directly.
+
+---
+
 ## [1.0.1] - 2026-07-25
 
 ### Fixed

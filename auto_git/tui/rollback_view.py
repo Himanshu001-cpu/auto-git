@@ -1,6 +1,6 @@
 """TUI view for commit rollback."""
 
-import curses
+from auto_git.tui._curses import curses
 
 from auto_git.tui.core import (
     PAIR_BLUE, PAIR_ERROR, PAIR_INFO, PAIR_NORMAL, PAIR_OK, PAIR_WARNING,

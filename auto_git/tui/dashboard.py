@@ -1,11 +1,11 @@
 """Main TUI dashboard — repo info and action dispatch."""
 
-import curses
+from auto_git.tui._curses import curses
 import os
 
 from auto_git.tui.core import (
     PAIR_ERROR, PAIR_INFO, PAIR_NORMAL, PAIR_OK, PAIR_WARNING,
-    draw_box, draw_separator, init_colors, safe_addstr, wait_for_key,
+    draw_box, draw_separator, init_colors, safe_addstr, safe_curs_set, wait_for_key,
 )
 from auto_git.tui.menu import Menu
 from auto_git.git_ops import (
@@ -76,21 +76,37 @@ def _draw_dashboard(win, info, menu):
     box_h = max_h - 2
     draw_box(win, 0, box_x, box_h, box_w, " auto-git ")
 
-    # Repo info
+    # Repo info — truncate long paths/URLs so they never overwrite the right box border
+    max_val_w = max(1, box_w - 13)
+
+    def _trunc_left(val):
+        if len(val) <= max_val_w:
+            return val
+        return ("..." + val[-(max_val_w - 3):]) if max_val_w > 3 else val[:max_val_w]
+
+    def _trunc_right(val):
+        if len(val) <= max_val_w:
+            return val
+        return (val[:max_val_w - 3] + "...") if max_val_w > 3 else val[:max_val_w]
+
     row = 2
     safe_addstr(win, row, box_x + 3, "Repo:   ", curses.color_pair(PAIR_NORMAL) | curses.A_BOLD)
-    safe_addstr(win, row, box_x + 11, info["cwd"], curses.color_pair(PAIR_NORMAL))
+    safe_addstr(win, row, box_x + 11, _trunc_left(info["cwd"]), curses.color_pair(PAIR_NORMAL))
     row += 1
     safe_addstr(win, row, box_x + 3, "Branch: ", curses.color_pair(PAIR_NORMAL) | curses.A_BOLD)
-    safe_addstr(win, row, box_x + 11, info["branch"], curses.color_pair(PAIR_OK))
+    safe_addstr(win, row, box_x + 11, _trunc_right(info["branch"]), curses.color_pair(PAIR_OK))
     row += 1
     safe_addstr(win, row, box_x + 3, "Remote: ", curses.color_pair(PAIR_NORMAL) | curses.A_BOLD)
     remote_color = PAIR_OK if info["remote_ok"] else PAIR_WARNING
-    safe_addstr(win, row, box_x + 11, info["remote_url"], curses.color_pair(remote_color))
+    safe_addstr(
+        win, row, box_x + 11, _trunc_right(info["remote_url"]), curses.color_pair(remote_color)
+    )
     row += 1
     safe_addstr(win, row, box_x + 3, "Status: ", curses.color_pair(PAIR_NORMAL) | curses.A_BOLD)
     status_color = PAIR_OK if info["change_count"] == 0 else PAIR_WARNING
-    safe_addstr(win, row, box_x + 11, info["status_text"], curses.color_pair(status_color))
+    safe_addstr(
+        win, row, box_x + 11, _trunc_right(info["status_text"]), curses.color_pair(status_color)
+    )
 
     # Separator
     row += 2
@@ -159,7 +175,7 @@ def _quick_commit_push(win, box_x):
 def run_tui(stdscr):
     """Main TUI loop — called via curses.wrapper()."""
     init_colors()
-    curses.curs_set(0)
+    safe_curs_set(0)
     stdscr.keypad(True)
 
     menu = Menu(ACTIONS)

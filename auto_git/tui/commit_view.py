@@ -1,6 +1,6 @@
 """TUI view for staging and committing changes."""
 
-import curses
+from auto_git.tui._curses import curses
 
 from auto_git.tui.core import (
     PAIR_ERROR,

@@ -90,7 +90,7 @@ def main() -> None:
     parser.add_argument(
         "--tui",
         action="store_true",
-        help="Launch the interactive Terminal User Interface (Linux/macOS).",
+        help="Launch the interactive Terminal User Interface.",
     )
 
     args = parser.parse_args()

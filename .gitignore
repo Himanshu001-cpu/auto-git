@@ -54,6 +54,7 @@ secrets.json
 api_key*
 env/
 venv/
+.venv/
 ENV/
 
 # Typing / Linting caches

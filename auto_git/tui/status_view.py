@@ -1,6 +1,6 @@
 """TUI view for displaying git status."""
 
-import curses
+from auto_git.tui._curses import curses
 
 from auto_git.tui.core import (
     PAIR_ERROR, PAIR_HEADER, PAIR_INFO, PAIR_NORMAL, PAIR_OK, PAIR_WARNING,

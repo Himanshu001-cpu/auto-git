@@ -1,14 +1,17 @@
+import io
+import os
 import unittest
-from unittest.mock import patch
+from unittest.mock import MagicMock, patch
 import pytest
 
 try:
-    import curses  # noqa: F401
+    from auto_git.tui._curses import curses
 except Exception:
     pytest.skip("curses not available on this platform", allow_module_level=True)
 
+from auto_git.tui import _win_curses, launch
+from auto_git.tui.dashboard import run_tui
 from auto_git.tui.menu import Menu
-from auto_git.tui import launch
 from auto_git import (
     list_local_branches,
     switch_to_branch,
@@ -55,9 +58,127 @@ class TestMenuComponent(unittest.TestCase):
 
 class TestTUILaunchGuard(unittest.TestCase):
     @patch("sys.platform", "win32")
-    def test_tui_launch_windows_exit(self):
-        with self.assertRaises(SystemExit):
+    @patch("auto_git.tui._curses.curses.wrapper")
+    def test_tui_launch_runs_on_windows(self, mock_wrapper):
+        launch()
+        mock_wrapper.assert_called_once_with(run_tui)
+
+    @patch("auto_git.tui._curses.curses.wrapper")
+    def test_tui_launch_handles_curses_error(self, mock_wrapper):
+        mock_wrapper.side_effect = curses.error("no tty")
+        with self.assertRaises(SystemExit) as ctx:
             launch()
+        self.assertEqual(ctx.exception.code, 1)
+
+
+class TestWinCursesBackend(unittest.TestCase):
+    def test_win_window_draw_and_incremental_refresh(self):
+        stream = io.StringIO()
+        win = _win_curses._WinWindow(10, 40, stream=stream)
+        _win_curses.start_color()
+        _win_curses.use_default_colors()
+        _win_curses.init_pair(1, _win_curses.COLOR_GREEN, -1)
+
+        win.addstr(1, 2, "Hello", _win_curses.color_pair(1) | _win_curses.A_BOLD)
+        win.move(2, 3)
+        win.refresh()
+        first_frame = stream.getvalue()
+        self.assertIn("\x1b[2;1H", first_frame)
+        self.assertIn("\x1b[0;1;32;49m", first_frame)
+        self.assertIn("Hello", first_frame)
+
+        # Second refresh with unchanged buffer should not re-emit row 2 text
+        stream.truncate(0)
+        stream.seek(0)
+        win.refresh()
+        second_frame = stream.getvalue()
+        self.assertNotIn("Hello", second_frame)
+
+        # Erase + refresh should clear the previously drawn row
+        stream.truncate(0)
+        stream.seek(0)
+        win.erase()
+        win.refresh()
+        cleared_frame = stream.getvalue()
+        self.assertIn("\x1b[2;1H", cleared_frame)
+        self.assertNotIn("Hello", cleared_frame)
+
+    def test_win_window_bounds_validation(self):
+        win = _win_curses._WinWindow(5, 10, stream=io.StringIO())
+        with self.assertRaises(_win_curses.error):
+            win.addstr(-1, 0, "x")
+        with self.assertRaises(_win_curses.error):
+            win.move(99, 99)
+
+    def test_win_curses_decode_special_and_ascii_keys(self):
+        def _fake_console(keys):
+            queue = list(keys)
+            mod = MagicMock()
+            mod.kbhit.side_effect = lambda: len(queue) > 0
+            mod.getwch.side_effect = lambda: queue.pop(0)
+            return mod
+
+        scan_cases = [
+            (["\xe0", "H"], _win_curses.KEY_UP),
+            (["\xe0", "P"], _win_curses.KEY_DOWN),
+            (["\xe0", "K"], _win_curses.KEY_LEFT),
+            (["\xe0", "M"], _win_curses.KEY_RIGHT),
+            (["\xe0", "G"], _win_curses.KEY_HOME),
+            (["\xe0", "O"], _win_curses.KEY_END),
+            (["\xe0", "S"], _win_curses.KEY_DC),
+            (["\x00", ";"], -1),
+        ]
+        for seq, expected in scan_cases:
+            console = _fake_console(seq)
+            self.assertEqual(_win_curses._decode_key(console.getwch(), console), expected)
+
+        # ANSI VT sequence
+        vt_console = _fake_console(["[", "A"])
+        self.assertEqual(_win_curses._decode_key("\x1b", vt_console), _win_curses.KEY_UP)
+
+        # Standalone Esc when no follow-up bytes are queued
+        esc_console = _fake_console([])
+        self.assertEqual(_win_curses._decode_key("\x1b", esc_console), 27)
+
+        # Literal character with code 0xe0 when no scan code follows
+        lit_console = _fake_console([])
+        self.assertEqual(_win_curses._decode_key("\xe0", lit_console), ord("\xe0"))
+
+        # Standard control/ASCII keys
+        empty_console = _fake_console([])
+        self.assertEqual(_win_curses._decode_key("\r", empty_console), 10)
+        self.assertEqual(_win_curses._decode_key("\x08", empty_console), _win_curses.KEY_BACKSPACE)
+        self.assertEqual(_win_curses._decode_key("\t", empty_console), 9)
+        self.assertEqual(_win_curses._decode_key("q", empty_console), ord("q"))
+
+        with self.assertRaises(KeyboardInterrupt):
+            _win_curses._decode_key("\x03", empty_console)
+
+    def test_win_window_detects_terminal_resize(self):
+        stream = io.StringIO()
+        win = _win_curses._WinWindow(24, 80, stream=stream)
+        fake_msvcrt = MagicMock()
+        fake_msvcrt.kbhit.return_value = False
+        with (
+            patch.object(_win_curses, "msvcrt", fake_msvcrt),
+            patch.object(_win_curses, "_get_terminal_yx", return_value=(30, 100)),
+        ):
+            key = win.getch()
+        self.assertEqual(key, _win_curses.KEY_RESIZE)
+        self.assertEqual(win.getmaxyx(), (30, 100))
+
+    def test_win_curses_wrapper_rejects_non_tty(self):
+        with patch("sys.stdin.isatty", return_value=False):
+            with self.assertRaises(_win_curses.error):
+                _win_curses.wrapper(lambda w: None)
+
+        with (
+            patch("sys.stdin.isatty", return_value=False),
+            patch.dict(os.environ, {"MSYSTEM": "MINGW64"}),
+        ):
+            with self.assertRaises(_win_curses.error) as ctx:
+                _win_curses.wrapper(lambda w: None)
+            self.assertIn("winpty", str(ctx.exception))
 
 
 class TestExtractedLogic(unittest.TestCase):

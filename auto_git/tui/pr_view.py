@@ -1,6 +1,6 @@
 """TUI view for Pull Request creation."""
 
-import curses
+from auto_git.tui._curses import curses
 import webbrowser
 
 from auto_git.tui.core import (

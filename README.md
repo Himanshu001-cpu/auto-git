@@ -17,9 +17,9 @@ A zero-dependency command-line utility written in standard Python to automate ro
 * **Detached HEAD Resolution**: Detects detached HEAD states and prompts for target branch resolution or creates temporary branches automatically when running non-interactively.
 * **Interactive Log & Rollback**: Displays local and remote commit history side-by-side and executes soft (`--soft`), mixed (`--mixed`), or hard (`--hard`) resets to chosen target commits.
 * **GitHub CLI & Browser PR Integration**: Opens Pull Requests automatically using GitHub CLI (`gh pr create`) when available, or generates and launches a GitHub web browser comparison link (`https://github.com/user/repo/compare/...`) if `gh` is unauthenticated or not installed.
-* **Terminal User Interface (TUI)**: Opt-in interactive curses interface (`auto-git --tui`) offering dashboard view, keyboard-driven navigation (`↑`/`↓`/`j`/`k`), stage/commit wizard, branch switcher/creator, commit rollback picker, and pull request builder.
+* **Terminal User Interface (TUI)**: Opt-in interactive TUI (`auto-git --tui`) supporting Linux, macOS, and Windows with dashboard view, keyboard-driven navigation (`↑`/`↓`/`j`/`k`), stage/commit wizard, branch switcher/creator, commit rollback picker, and pull request builder.
 * **Subprocess Security**: All Git commands execute via list arguments without `shell=True`, eliminating shell injection risks.
-* **Zero External Dependencies**: Operates strictly using Python standard library modules (`subprocess`, `argparse`, `os`, `sys`, `re`, `datetime`, `urllib`, `webbrowser`, `curses`).
+* **Zero External Dependencies**: Operates strictly using Python standard library modules (`subprocess`, `argparse`, `os`, `sys`, `re`, `datetime`, `urllib`, `webbrowser`, `curses`, and `msvcrt`/`ctypes` on Windows).
 
 ---
 
@@ -139,7 +139,7 @@ auto-git [options]
 | `-y` | `--yes` | Non-interactive mode: auto-generate commit message, skip prompts, and push. |
 | `-r` | `--rollback` | Display local & remote commit history and perform an interactive reset. |
 | `-p` | `--pull-request` | Open a GitHub Pull Request targeting the default branch. |
-| | `--tui` | Launch the interactive Terminal User Interface (Linux/macOS). |
+| | `--tui` | Launch the interactive Terminal User Interface. |
 | | `--no-push` | Stage and commit changes locally without pushing to remote. |
 | | `--dry-run` | Display simulated actions without modifying repository state. |
 

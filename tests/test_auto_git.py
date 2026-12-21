@@ -6,9 +6,11 @@ import subprocess
 import auto_git
 
 try:
-    import curses  # noqa: F401
+    from auto_git.tui._curses import curses  # noqa: F401
+    from auto_git.tui import core as tui_core
     has_curses = True
 except Exception:
+    tui_core = None
     has_curses = False
 
 
@@ -164,18 +166,20 @@ class TestRemoteCheck(unittest.TestCase):
 
 @unittest.skipUnless(has_curses, "curses not available on this platform")
 class TestTextInput(unittest.TestCase):
-    @patch("curses.color_pair", return_value=0)
-    @patch("curses.curs_set")
-    def test_multiline_text_input(self, mock_curs_set, mock_color_pair):
+    def test_multiline_text_input(self):
         from auto_git.tui.core import text_input
         mock_win = MagicMock()
         mock_win.getmaxyx.return_value = (24, 80)
         # Simulate pressing Enter immediately
         mock_win.getch.return_value = 10
 
-        res = text_input(
-            mock_win, 8, 9, 62, "Message: ", "A long commit message test", max_lines=4
-        )
+        with (
+            patch.object(tui_core.curses, "color_pair", return_value=0),
+            patch.object(tui_core.curses, "curs_set"),
+        ):
+            res = text_input(
+                mock_win, 8, 9, 62, "Message: ", "A long commit message test", max_lines=4
+            )
         self.assertEqual(res, "A long commit message test")
 
 

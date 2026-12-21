@@ -1,6 +1,9 @@
 """Curses initialization, color pairs, drawing primitives, and input handling."""
 
-import curses
+from auto_git.tui._curses import curses
+
+# Enter keys covering main Enter, CR/LF, and Windows Numpad Enter
+ENTER_KEYS = (curses.KEY_ENTER, 10, 13, getattr(curses, "PADENTER", 459))
 
 # Color pair constants
 PAIR_NORMAL = 1
@@ -13,17 +16,31 @@ PAIR_BLUE = 7
 PAIR_SELECTED = 8
 
 
+def safe_curs_set(visibility):
+    """Set cursor visibility, ignoring terminals that do not support it."""
+    try:
+        curses.curs_set(visibility)
+    except curses.error:
+        pass
+
+
 def init_colors():
     """Initialize curses color pairs."""
+    if hasattr(curses, "has_colors") and not curses.has_colors():
+        return
     curses.start_color()
-    curses.use_default_colors()
-    curses.init_pair(PAIR_NORMAL, curses.COLOR_WHITE, -1)
-    curses.init_pair(PAIR_HEADER, curses.COLOR_MAGENTA, -1)
-    curses.init_pair(PAIR_OK, curses.COLOR_GREEN, -1)
-    curses.init_pair(PAIR_WARNING, curses.COLOR_YELLOW, -1)
-    curses.init_pair(PAIR_ERROR, curses.COLOR_RED, -1)
-    curses.init_pair(PAIR_INFO, curses.COLOR_CYAN, -1)
-    curses.init_pair(PAIR_BLUE, curses.COLOR_BLUE, -1)
+    default_bg = -1
+    try:
+        curses.use_default_colors()
+    except curses.error:
+        default_bg = curses.COLOR_BLACK
+    curses.init_pair(PAIR_NORMAL, curses.COLOR_WHITE, default_bg)
+    curses.init_pair(PAIR_HEADER, curses.COLOR_MAGENTA, default_bg)
+    curses.init_pair(PAIR_OK, curses.COLOR_GREEN, default_bg)
+    curses.init_pair(PAIR_WARNING, curses.COLOR_YELLOW, default_bg)
+    curses.init_pair(PAIR_ERROR, curses.COLOR_RED, default_bg)
+    curses.init_pair(PAIR_INFO, curses.COLOR_CYAN, default_bg)
+    curses.init_pair(PAIR_BLUE, curses.COLOR_BLUE, default_bg)
     curses.init_pair(PAIR_SELECTED, curses.COLOR_BLACK, curses.COLOR_WHITE)
 
 
@@ -122,7 +139,7 @@ def text_input(win, y, x, width, prompt="", prefill="", max_lines=1):
     if len(buf) > total_capacity:
         buf = buf[:total_capacity]
     cursor = len(buf)
-    curses.curs_set(1)
+    safe_curs_set(1)
 
     while True:
         # Determine lines to draw
@@ -211,13 +228,13 @@ def text_input(win, y, x, width, prompt="", prefill="", max_lines=1):
 
         key = win.getch()
         if key == 27:  # Esc
-            curses.curs_set(0)
+            safe_curs_set(0)
             return None
-        elif key in (curses.KEY_ENTER, 10, 13):
-            curses.curs_set(0)
+        elif key in ENTER_KEYS:
+            safe_curs_set(0)
             return "".join(buf)
         elif key in (9, ord("\t")):  # Tab
-            curses.curs_set(0)
+            safe_curs_set(0)
             return "\t"
         elif key in (curses.KEY_BACKSPACE, 127, 8):
             if cursor > 0:
